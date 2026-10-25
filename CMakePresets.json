@@ -1,0 +1,72 @@
+{
+    "version": 6,
+    "cmakeMinimumRequired": {
+        "major": 3,
+        "minor": 31,
+        "patch": 0
+    },
+    "configurePresets": [
+        {
+            "name": "firmware-base",
+            "hidden": true,
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/build/${presetName}",
+            "toolchainFile": "${sourceDir}/cmake/toolchains/arm-none-eabi.cmake",
+            "cacheVariables": {
+                "BOARD": "nucleo_f756zg",
+                "CMAKE_EXPORT_COMPILE_COMMANDS": true
+            }
+        },
+        {
+            "name": "debug",
+            "hidden": true,
+            "inherits": "firmware-base",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug"
+            }
+        },
+        {
+            "name": "release",
+            "hidden": true,
+            "inherits": "firmware-base",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release"
+            }
+        },
+        {
+            "name": "bootloader-debug",
+            "inherits": "debug",
+            "cacheVariables": {
+                "APP": "bootloader"
+            }
+        },
+        {
+            "name": "bootloader-release",
+            "inherits": "release",
+            "cacheVariables": {
+                "APP": "bootloader"
+            }
+        },
+        {
+            "name": "uart-debug",
+            "inherits": "debug",
+            "cacheVariables": {
+                "APP": "uart"
+            }
+        }
+    ],
+    "buildPresets": [
+        {
+            "name": "bootloader-debug",
+            "configurePreset": "bootloader-debug"
+        },
+        {
+            "name": "bootloader-release",
+            "configurePreset": "bootloader-release"
+        },
+        {
+            "name": "uart-debug",
+            "configurePreset": "uart-debug"
+        }
+    ]
+}

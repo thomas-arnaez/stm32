@@ -1,0 +1,6 @@
+set(ARCH cortex_m)
+set(ARCH_CPU cortex-m7)
+set(SOC_DEVICE_DEFINE STM32F756xx)
+
+set(SOC_IRQ_COUNT 98)
+set(SOC_VECTOR_ALIGNMENT 512)

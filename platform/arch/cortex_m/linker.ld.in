@@ -1,0 +1,94 @@
+ENTRY(Reset_Handler)
+
+MEMORY
+{
+    ROM (rx) : ORIGIN = @IMAGE_ROM_ORIGIN@, LENGTH = @IMAGE_ROM_LENGTH@
+    RAM (rw) : ORIGIN = @IMAGE_RAM_ORIGIN@, LENGTH = @IMAGE_RAM_LENGTH@
+}
+
+__StackTop   = ORIGIN(RAM) + LENGTH(RAM);
+__StackLimit = __StackTop - @IMAGE_STACK_SIZE@;
+
+SECTIONS
+{
+    /* Hardware vectors are the first bytes of the image. */
+    .isr_vector ORIGIN(ROM) :
+    {
+        __vector_table = .;
+        KEEP(*(.isr_vector))
+    } > ROM
+
+    .text : ALIGN(4)
+    {
+        *(.text .text.*)
+    } > ROM
+
+    .rodata : ALIGN(4)
+    {
+        *(.rodata .rodata.*)
+    } > ROM
+
+    /* Writable initialized variables: run in RAM, initial values stored in ROM. */
+    .data : ALIGN(4)
+    {
+        __data_start = .;
+        *(.data .data.*)
+        . = ALIGN(4);
+        __data_end = .;
+    } > RAM AT> ROM
+
+    __data_load = LOADADDR(.data);
+
+    /* Zero-initialized variables occupy RAM without stored flash contents. */
+    .bss (NOLOAD) : ALIGN(4)
+    {
+        __bss_start = .;
+        *(.bss .bss.*)
+        . = ALIGN(4);
+        __bss_end = .;
+    } > RAM
+
+    /* Reserve space for the descending main stack. */
+    .stack __StackLimit (NOLOAD) :
+    {
+        . += @IMAGE_STACK_SIZE@;
+    } > RAM
+
+    /* This C runtime does not use unwind metadata. */
+    /DISCARD/ :
+    {
+        *(.ARM.exidx* .ARM.extab* .eh_frame*)
+    }
+}
+
+ASSERT(LENGTH(ROM) > 0 && ORIGIN(ROM) >= @SOC_FLASH_ORIGIN@ &&
+    ORIGIN(ROM) + LENGTH(ROM) <= @SOC_FLASH_ORIGIN@ + @SOC_FLASH_LENGTH@ &&
+    ORIGIN(ROM) + LENGTH(ROM) <= 0x100000000,
+    "Image ROM allocation lies outside device flash")
+
+ASSERT(LENGTH(RAM) > 0 && ORIGIN(RAM) + LENGTH(RAM) <= 0xFFFFFFFF,
+    "Image RAM allocation must be nonempty and have a representable stack top")
+
+ASSERT(@SOC_VECTOR_ALIGNMENT@ >= 128 &&
+    (@SOC_VECTOR_ALIGNMENT@ & (@SOC_VECTOR_ALIGNMENT@ - 1)) == 0,
+    "Device vector alignment must be a power of two of at least 128 bytes")
+ASSERT((ADDR(.isr_vector) % @SOC_VECTOR_ALIGNMENT@) == 0,
+    "Vector table does not meet the device alignment")
+ASSERT(SIZEOF(.isr_vector) == (16 + @SOC_IRQ_COUNT@) * 4 &&
+    SIZEOF(.isr_vector) <= @SOC_VECTOR_ALIGNMENT@,
+    "Vector table size does not match the device geometry")
+
+ASSERT(SIZEOF(.data) == 0 || (__data_load >= ORIGIN(ROM) &&
+    __data_load + SIZEOF(.data) <= ORIGIN(ROM) + LENGTH(ROM)),
+    "Initialized data load contents exceed the assigned ROM region")
+ASSERT(SIZEOF(.data) == 0 ||
+    ((__data_load % 4) == 0 && (__data_start % 4) == 0 && (__data_end % 4) == 0),
+    "Data copy requires word-aligned addresses and bounds")
+ASSERT((__bss_start % 4) == 0 && (__bss_end % 4) == 0,
+    "BSS clearing requires word-aligned bounds")
+
+ASSERT(@IMAGE_STACK_SIZE@ > 0 && @IMAGE_STACK_SIZE@ <= LENGTH(RAM) &&
+    (__StackTop % 8) == 0 && (__StackLimit % 8) == 0,
+    "Stack must fit RAM and have nonzero size and eight-byte-aligned bounds")
+ASSERT(__bss_end <= __StackLimit,
+    "Data and BSS overlap the reserved stack")

@@ -1,0 +1,8 @@
+CompileFlags:
+  CompilationDatabase: build/uart-debug
+
+---
+If:
+  PathMatch: (bootloader/.*|apps/bootloader/.*|build/bootloader-debug/.*)
+CompileFlags:
+  CompilationDatabase: build/bootloader-debug

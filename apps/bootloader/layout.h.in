@@ -1,0 +1,16 @@
+#pragma once
+
+#include <bootloader/boot.h>
+
+/* Image configuration generated from the shared allocation contract. */
+constexpr boot_config BOOT_CONFIG = {
+	.app_rom = {
+		.origin = @APP_ROM_ORIGIN@,
+		.length = @APP_ROM_LENGTH@
+	},
+	/* The application's RAM window accepted for its initial stack pointer. */
+	.app_ram = {
+		.origin = @APP_RAM_ORIGIN@,
+		.length = @APP_RAM_LENGTH@
+	}
+};

@@ -1,0 +1,38 @@
+#pragma once
+
+#include <soc/stm32f7/pins.h>
+
+constexpr stm32f7_gpio_pin_t BOARD_LD1 = {
+	.port = STM32F7_GPIO_PORT_B,
+	.number = 0u,
+};
+
+constexpr bool BOARD_LD1_ACTIVE_LOW = false;
+
+constexpr stm32f7_gpio_pin_t BOARD_LD2 = {
+	.port = STM32F7_GPIO_PORT_B,
+	.number = 7u,
+};
+
+constexpr bool BOARD_LD2_ACTIVE_LOW = false;
+
+constexpr stm32f7_gpio_pin_t BOARD_LD3 = {
+	.port = STM32F7_GPIO_PORT_B,
+	.number = 14u,
+};
+
+constexpr bool BOARD_LD3_ACTIVE_LOW = false;
+
+constexpr stm32f7_gpio_pin_t BOARD_UART_TX = {
+	.port = STM32F7_GPIO_PORT_D,
+	.number = 8u,
+};
+
+constexpr uint8_t BOARD_UART_TX_AF = 7u;
+
+constexpr stm32f7_gpio_pin_t BOARD_UART_RX = {
+	.port = STM32F7_GPIO_PORT_D,
+	.number = 9u,
+};
+
+constexpr uint8_t BOARD_UART_RX_AF = 7u;
