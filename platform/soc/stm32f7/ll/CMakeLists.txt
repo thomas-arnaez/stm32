@@ -52,3 +52,17 @@ target_link_libraries(soc_usart_ll
         platform::cpu_options
         platform::assert
 )
+
+add_library(soc_i2c_ll STATIC
+    i2c.c
+)
+add_library(soc::i2c_ll ALIAS soc_i2c_ll)
+
+target_link_libraries(soc_i2c_ll
+    PUBLIC
+        soc::headers
+    PRIVATE
+        firmware::options
+        platform::cpu_options
+        platform::assert
+)
