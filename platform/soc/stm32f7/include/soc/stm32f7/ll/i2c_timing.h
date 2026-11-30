@@ -15,3 +15,7 @@ typedef enum {
 	STM32F7_I2C_TIMING_INVALID_REQUEST,
 	STM32F7_I2C_TIMING_NO_SOLUTION
 } stm32f7_i2c_timing_status_t;
+
+stm32f7_i2c_timing_status_t stm32f7_i2c_calculate_timing(
+		const stm32f7_i2c_timing_request_t* request,
+		stm32f7_i2c_config_t* out);
