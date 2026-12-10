@@ -1,3 +1,5 @@
+#pragma once
+
 #include "i2c.h"
 
 typedef struct {
