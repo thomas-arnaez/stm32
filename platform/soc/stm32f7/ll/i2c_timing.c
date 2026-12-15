@@ -46,11 +46,12 @@ static constexpr mode_limits_t mode_limits[] = {
 static constexpr uint32_t f756_af_min_ns = 50;
 static constexpr uint32_t f756_af_max_ns = 150;
 
+constexpr int64_t kernel_cycle_scaled = 1'000'000'000; // one kernel cycle in ns x kernel_hz
+													   //
 static bool find_data_delays(
 	const stm32f7_i2c_timing_request_t* request,
 	const mode_limits_t* limits,
 	stm32f7_i2c_config_t* candidate) {
-	constexpr int64_t kernel_cycle_scaled = 1'000'000'000; // one kernel cycle in ns x kernel_hz
 	const int64_t hz = request->kernel_hz;
 	const int64_t tick = (candidate->presc + 1) * kernel_cycle_scaled;
 	const int64_t dnf = request->digital_filter;
@@ -84,6 +85,23 @@ static bool find_data_delays(
 	candidate->sdadel = (uint8_t)sdadel;
 
 	return true;
+}
+
+static bool find_scl_counts(
+		const stm32f7_i2c_timing_request_t* request,
+		const mode_limits_t* limits,
+		stm32f7_i2c_config_t* candidate,
+		uint64_t* period_scaled) {
+	const int64_t hz = request->kernel_hz;
+	const int64_t tick = (candidate->presc + 1) * kernel_cycle_scaled;
+
+	const int64_t af_min_ns = request->analog_filter_enabled ? f756_af_min_ns : 0;
+	const int64_t filter = af_min_ns * hz + request->digital_filter * kernel_cycle_scaled;
+	const int64_t sync = filter + 2 * kernel_cycle_scaled;
+
+	const int64_t low_required = limits->low_min_ns * hz;
+	const int64_t high_required = limits->high_min_ns * hz;
+	const int64_t data_windows = 
 }
 
 stm32f7_i2c_timing_status_t stm32f7_i2c_calculate_timing(
