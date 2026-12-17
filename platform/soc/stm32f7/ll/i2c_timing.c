@@ -104,7 +104,7 @@ static bool find_scl_counts(
 	const int64_t low_required = limits->low_min_ns * hz;
 	const int64_t high_required = limits->high_min_ns * hz; // 30.4.9, Table 185
 	const int64_t period_required = (hz * kernel_cycle_scaled + request->scl_max_hz - 1)
-		/ request->scl_max_hz;
+	/ request->scl_max_hz;
 
 	const int64_t data_windows = (candidate->sdadel + candidate->scldel + 1) * tick
 		+ kernel_cycle_scaled;
@@ -153,6 +153,8 @@ static bool find_scl_counts(
 bool stm32f7_i2c_calculate_timing(
 	const stm32f7_i2c_timing_request_t* request,
 	stm32f7_i2c_config_t* out) {
+	ASSERT(request != nullptr);
+	ASSERT(out != nullptr);
 	ASSERT((unsigned)request->mode < sizeof(mode_limits) / sizeof(mode_limits[0]));
 	ASSERT(request->kernel_hz != 0u);
 	ASSERT(request->scl_max_hz != 0u);

@@ -28,7 +28,12 @@ void stm32f7_i2c_ll_configure(
 	ASSERT(config->scldel <= 0xFu);
 	ASSERT(config->sdadel <= 0xFu);
 
-	uint32_t cr1 = i2c->cr1 & ~(STM32F7_I2C_CR1_DNF_MASK | STM32F7_I2C_CR1_ANFOFF);
+	constexpr uint32_t cr1_mask =
+    	STM32F7_I2C_CR1_DNF_MASK |
+    	STM32F7_I2C_CR1_ANFOFF |
+    	STM32F7_I2C_CR1_NOSTRETCH;
+
+	uint32_t cr1 = i2c->cr1 & ~cr1_mask;
 	cr1 |= (uint32_t)config->digital_filter << STM32F7_I2C_CR1_DNF_SHIFT;
 	if (!config->analog_filter_enabled) {
 		cr1 |= STM32F7_I2C_CR1_ANFOFF;

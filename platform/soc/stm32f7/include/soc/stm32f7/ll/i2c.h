@@ -17,6 +17,9 @@ typedef struct stm32f7_i2c_config {
 	uint8_t sclh;   /* SCL high counter */
 } stm32f7_i2c_config_t;
 
+void stm32f7_i2c_ll_enable(stm32f7_i2c_registers_t* i2c);
+void stm32f7_i2c_ll_disable(stm32f7_i2c_registers_t* i2c);
+
 /* Apply input filters and bus timing to a clocked I2C peripheral with CR1.PE = 0. */
 void stm32f7_i2c_ll_configure(
 	stm32f7_i2c_registers_t* i2c,
