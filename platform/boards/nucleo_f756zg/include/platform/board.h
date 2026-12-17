@@ -36,3 +36,13 @@ constexpr stm32f7_gpio_pin_t BOARD_UART_RX = {
 };
 
 constexpr uint8_t BOARD_UART_RX_AF = 7u;
+
+constexpr stm32f7_gpio_pin_t BOARD_I2C_SCL = {
+    .port = STM32F7_GPIO_PORT_B,
+    .number = 8u,
+};
+
+constexpr stm32f7_gpio_pin_t BOARD_I2C_SDA = {
+	.port = STM32F7_GPIO_PORT_B,
+	.number = 9u
+};
