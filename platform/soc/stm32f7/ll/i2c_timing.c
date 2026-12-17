@@ -1,6 +1,8 @@
+#include <platform/assert.h>
 #include "soc/stm32f7/ll/i2c.h"
 #include "soc/stm32f7/registers/i2c.h"
 #include <soc/stm32f7/ll/i2c_timing.h>
+#include <stdint.h>
 
 typedef struct {
 	uint32_t max_hz;
@@ -47,7 +49,7 @@ static constexpr uint32_t f756_af_min_ns = 50;
 static constexpr uint32_t f756_af_max_ns = 150;
 
 constexpr int64_t kernel_cycle_scaled = 1'000'000'000; // one kernel cycle in ns x kernel_hz
-													   //
+
 static bool find_data_delays(
 	const stm32f7_i2c_timing_request_t* request,
 	const mode_limits_t* limits,
@@ -100,10 +102,90 @@ static bool find_scl_counts(
 	const int64_t sync = filter + 2 * kernel_cycle_scaled;
 
 	const int64_t low_required = limits->low_min_ns * hz;
-	const int64_t high_required = limits->high_min_ns * hz;
-	const int64_t data_windows = 
+	const int64_t high_required = limits->high_min_ns * hz; // 30.4.9, Table 185
+	const int64_t period_required = (hz * kernel_cycle_scaled + request->scl_max_hz - 1)
+		/ request->scl_max_hz;
+
+	const int64_t data_windows = (candidate->sdadel + candidate->scldel + 1) * tick
+		+ kernel_cycle_scaled;
+
+	int scll = 0;
+	int sclh = 0;
+
+	while (scll <= UINT8_MAX && sclh <= UINT8_MAX) {
+		const int64_t low_count = (scll + 1) * tick;
+		const int64_t low = sync + low_count;
+		const int64_t high = sync + (sclh + 1) * tick;
+
+		if (low_count < data_windows ||
+			low < low_required ||
+			low - filter <= 4 * kernel_cycle_scaled) { // 30.4.3
+			++scll;
+			continue;
+		}
+
+		if (high < high_required) { // high must also > ti2cclk as per 30.4.3, but this is satisfied by sync
+			++sclh;
+			continue;
+		}
+
+		// try to maintain 50% duty cycle when adjusting for period required
+		if (low + high < period_required) {
+			if (low < high) {
+				++scll;
+			} else {
+				++sclh;
+			}
+			continue;
+		}
+
+		candidate->sclh = (uint8_t)sclh;
+		candidate->scll = (uint8_t)scll;
+
+		*period_scaled = (uint64_t)(low + high);
+
+		return true;
+	}
+
+	return false;
 }
 
-stm32f7_i2c_timing_status_t stm32f7_i2c_calculate_timing(
-		const stm32f7_i2c_timing_request_t *request, stm32f7_i2c_config_t *out) {
+bool stm32f7_i2c_calculate_timing(
+	const stm32f7_i2c_timing_request_t* request,
+	stm32f7_i2c_config_t* out) {
+	ASSERT((unsigned)request->mode < sizeof(mode_limits) / sizeof(mode_limits[0]));
+	ASSERT(request->kernel_hz != 0u);
+	ASSERT(request->scl_max_hz != 0u);
+	ASSERT(request->digital_filter <= 0xFu);
+
+	const mode_limits_t* limits = &mode_limits[request->mode];
+	ASSERT(request->scl_max_hz <= limits->max_hz);
+	ASSERT(request->rise_max_ns <= limits->rise_max_ns);
+	ASSERT(request->fall_max_ns <= limits->fall_max_ns);
+
+	uint64_t best_period_scaled = UINT64_MAX;
+	for (int presc = 0; presc < 16; ++presc) {
+		stm32f7_i2c_config_t candidate = {
+			.presc = (uint8_t)presc,
+			.analog_filter_enabled = request->analog_filter_enabled,
+			.digital_filter = request->digital_filter
+		};
+
+		if (!find_data_delays(request, limits, &candidate)) {
+			continue;
+		}
+
+		uint64_t period_scaled;
+
+		if (!find_scl_counts(request, limits, &candidate, &period_scaled)) {
+			continue;
+		}
+
+		if (period_scaled < best_period_scaled) {
+			best_period_scaled = period_scaled;
+			*out = candidate;
+		}
+	}
+
+	return best_period_scaled != UINT64_MAX;
 }

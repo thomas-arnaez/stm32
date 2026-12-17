@@ -55,6 +55,7 @@ target_link_libraries(soc_usart_ll
 
 add_library(soc_i2c_ll STATIC
     i2c.c
+	i2c_timing.c
 )
 add_library(soc::i2c_ll ALIAS soc_i2c_ll)
 
