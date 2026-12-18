@@ -1,9 +1,9 @@
-#include "soc/stm32f7/ll/gpio.h"
 #include <platform/assert.h>
 #include <platform/board.h>
 
 #include <soc/stm32f7/registers.h>
 #include <soc/stm32f7/ll/clock.h>
+#include <soc/stm32f7/ll/gpio.h>
 #include <soc/stm32f7/ll/usart.h>
 
 void main(void) {
@@ -13,11 +13,13 @@ void main(void) {
 	stm32f7_usart_registers_t* const usart = 
 		(stm32f7_usart_registers_t*)STM32F7_USART3_BASE;
 
-	const bool gpio_clock_enabled = stm32f7_clock_ll_enable(
-		STM32F7_CLOCK_BUS_AHB1,
-		STM32F7_RCC_AHB1ENR_GPIODEN);
+	const bool tx_clock_enabled = stm32f7_gpio_ll_enable_clock(BOARD_UART_TX.port);
+	ASSERT(tx_clock_enabled);
 
-	ASSERT(gpio_clock_enabled);
+	if (BOARD_UART_RX.port != BOARD_UART_TX.port) {
+		const bool rx_clock_enabled = stm32f7_gpio_ll_enable_clock(BOARD_UART_RX.port);
+		ASSERT(rx_clock_enabled);
+	}
 
 	const bool usart_clock_enabled = stm32f7_clock_ll_enable(
     	STM32F7_CLOCK_BUS_APB1,

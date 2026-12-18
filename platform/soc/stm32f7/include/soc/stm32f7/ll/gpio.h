@@ -37,8 +37,16 @@ typedef struct stm32f7_gpio_config {
 	uint8_t alternate;
 } stm32f7_gpio_config_t;
 
-/* Requires the port clock. Only AF mode uses alternate (0..15). */
+bool stm32f7_gpio_ll_enable_clock(stm32f7_gpio_port_id_t port);
+
+/* Pin operations require the port clock. Only AF mode uses alternate (0..15). */
 void stm32f7_gpio_ll_configure(
 	stm32f7_gpio_pin_t pin,
 	const stm32f7_gpio_config_t* config);
 
+/* Write the output latch; read the sampled pin level. */
+void stm32f7_gpio_ll_write(stm32f7_gpio_pin_t pin, bool high);
+bool stm32f7_gpio_ll_read(stm32f7_gpio_pin_t pin);
+
+/* Toggle reads ODR then writes BSRR. Serialize writers to the same pin. */
+void stm32f7_gpio_ll_toggle(stm32f7_gpio_pin_t pin);

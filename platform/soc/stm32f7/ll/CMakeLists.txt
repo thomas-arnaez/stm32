@@ -24,6 +24,7 @@ target_link_libraries(soc_gpio_ll
         firmware::options
         platform::cpu_options
         platform::assert
+        soc::clock_ll
 )
 
 add_library(soc_dma_ll STATIC

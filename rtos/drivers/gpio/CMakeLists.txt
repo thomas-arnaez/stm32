@@ -23,6 +23,5 @@ target_link_libraries(rtos_gpio
         platform::cpu_options
         platform::assert
         rtos::gpio_internal
-        soc::headers
-        soc::clock_ll
+        soc::gpio_ll
 )
