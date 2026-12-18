@@ -21,6 +21,7 @@ typedef struct {
 	gpio_polarity_t polarity;
 } gpio_pin_t;
 
-void gpio_configure(const gpio_pin_t *pin, gpio_mode_t mode);
+/* Returns false if the port clock cannot be enabled. */
+bool gpio_configure(const gpio_pin_t *pin, gpio_mode_t mode);
 void gpio_set_active(const gpio_pin_t *pin, bool active);
 void gpio_toggle(const gpio_pin_t *pin);

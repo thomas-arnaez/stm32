@@ -21,6 +21,7 @@ target_link_libraries(rtos_gpio
     PRIVATE
         firmware::options
         platform::cpu_options
+        platform::assert
         rtos::gpio_internal
         soc::headers
         soc::clock_ll

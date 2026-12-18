@@ -9,6 +9,7 @@ target_link_libraries(soc_clock_ll
     PRIVATE
         firmware::options
         platform::cpu_options
+        platform::assert
 )
 
 add_library(soc_gpio_ll STATIC
@@ -36,6 +37,7 @@ target_link_libraries(soc_dma_ll
     PRIVATE
         firmware::options
         platform::cpu_options
+        platform::assert
         soc::clock_ll
 )
 

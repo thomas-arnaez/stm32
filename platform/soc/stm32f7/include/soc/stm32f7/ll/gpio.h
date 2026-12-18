@@ -37,6 +37,7 @@ typedef struct stm32f7_gpio_config {
 	uint8_t alternate;
 } stm32f7_gpio_config_t;
 
+/* Requires the port clock. Only AF mode uses alternate (0..15). */
 void stm32f7_gpio_ll_configure(
 	stm32f7_gpio_pin_t pin,
 	const stm32f7_gpio_config_t* config);

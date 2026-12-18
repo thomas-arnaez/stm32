@@ -87,19 +87,22 @@ enum {
 	STM32F7_DMA_EVENT_ALL = (1u << 5) - 1u,
 };
 
+/* Clock the controller before stream access. Stop all streams before gating it off. */
 bool stm32f7_dma_ll_enable_clock(stm32f7_dma_controller_t controller);
 bool stm32f7_dma_ll_disable_clock(stm32f7_dma_controller_t controller);
 
+/* Setup returns false without writing while EN is set. Counts are 1..65535 items. */
 bool stm32f7_dma_ll_configure(stm32f7_dma_stream_t stream, const stm32f7_dma_stream_config_t *config);
 bool stm32f7_dma_ll_set_addresses(stm32f7_dma_stream_t stream, uintptr_t peripheral_address,
 								  uintptr_t memory0_address, uintptr_t memory1_address);
 bool stm32f7_dma_ll_set_item_count(stm32f7_dma_stream_t stream, size_t item_count);
 
 bool stm32f7_dma_ll_enable(stm32f7_dma_stream_t stream);
+/* Disable checks EN once. On false, recheck is_enabled() before reusing buffers. */
 bool stm32f7_dma_ll_disable(stm32f7_dma_stream_t stream);
 bool stm32f7_dma_ll_is_enabled(stm32f7_dma_stream_t stream);
 
 size_t stm32f7_dma_ll_remaining_items(stm32f7_dma_stream_t stream);
 stm32f7_dma_memory_target_t stm32f7_dma_ll_current_memory_target(stm32f7_dma_stream_t stream);
 stm32f7_dma_events_t stm32f7_dma_ll_events(stm32f7_dma_stream_t stream);
-bool stm32f7_dma_ll_clear_events(stm32f7_dma_stream_t stream, stm32f7_dma_events_t events);
+void stm32f7_dma_ll_clear_events(stm32f7_dma_stream_t stream, stm32f7_dma_events_t events);

@@ -32,41 +32,30 @@ typedef enum : uint8_t {
 	STM32F7_USART_DIRECTION_TX_RX = STM32F7_USART_CR1_TE | STM32F7_USART_CR1_RE
 } stm32f7_usart_direction_t;
 
-/*
- * Configure baud generation.
- *
- */
+/* Configure baud and format with the USART clocked and CR1.UE clear. */
 void stm32f7_usart_ll_set_baud(
 	stm32f7_usart_registers_t* usart,
 	uint32_t clock_hz,
 	uint32_t baud,
-	stm32f7_usart_oversampling_t oversampling
-);
+	stm32f7_usart_oversampling_t oversampling);
 
-/*
- * Configure word length, parity and stop bits.
- * Word length include parity when enabled.
- * Requires a valid, clocked USART with CR1.UE = 0.
- */
+/* Word length includes parity when enabled. */
 void stm32f7_usart_ll_set_format(
 	stm32f7_usart_registers_t* usart,
 	stm32f7_usart_word_length_t word_length,
 	stm32f7_usart_parity_t parity,
 	stm32f7_usart_stop_bits_t stop_bits);
 
-/*
- * Select TX/RX and request USART enable.
- * Requires a valid, clocked, configured USART with CR1.UE == 0.
- * Readiness is reported separately trhough TEACK/REACK.
- */
+/* Requires UE clear. Does not wait for TEACK/REACK. */
 void stm32f7_usart_ll_enable(
 	stm32f7_usart_registers_t* usart,
 	stm32f7_usart_direction_t direction);
 
-/* Request immediate USART disable. */
+/* Check ISR.TC first if the last transmission must finish. */
 void stm32f7_usart_ll_disable(
 	stm32f7_usart_registers_t* usart);
 
+/* Enable the matching direction first. Both calls return false if not ready. */
 bool stm32f7_usart_ll_try_write(
 	stm32f7_usart_registers_t* usart,
 	uint16_t data);

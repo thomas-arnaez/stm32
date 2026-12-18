@@ -1,47 +1,37 @@
 #include <soc/stm32f7/ll/dma.h>
+
+#include <platform/assert.h>
 #include <soc/stm32f7/ll/clock.h>
 #include <soc/stm32f7/registers.h>
 
-static volatile stm32f7_dma_registers_t *controller_registers(stm32f7_dma_controller_t controller) {
-	switch (controller) {
-	case STM32F7_DMA_CONTROLLER_1:
-		return (volatile stm32f7_dma_registers_t *)(uintptr_t)STM32F7_DMA1_BASE;
-	case STM32F7_DMA_CONTROLLER_2:
-		return (volatile stm32f7_dma_registers_t *)(uintptr_t)STM32F7_DMA2_BASE;
-	default:
-		return nullptr;
-	}
+static volatile stm32f7_dma_registers_t *stream_controller(stm32f7_dma_stream_t stream) {
+	ASSERT(stream.controller == STM32F7_DMA_CONTROLLER_1 || stream.controller == STM32F7_DMA_CONTROLLER_2);
+	ASSERT(stream.index < STM32F7_DMA_STREAM_COUNT);
+
+	const uintptr_t base = stream.controller == STM32F7_DMA_CONTROLLER_1 ? STM32F7_DMA1_BASE : STM32F7_DMA2_BASE;
+	return (volatile stm32f7_dma_registers_t *)base;
 }
 
 static uint32_t controller_clock_mask(stm32f7_dma_controller_t controller) {
-	switch (controller) {
-	case STM32F7_DMA_CONTROLLER_1:
-		return STM32F7_RCC_AHB1ENR_DMA1EN;
-	case STM32F7_DMA_CONTROLLER_2:
-		return STM32F7_RCC_AHB1ENR_DMA2EN;
-	default:
-		return 0u;
-	}
+	ASSERT(controller == STM32F7_DMA_CONTROLLER_1 || controller == STM32F7_DMA_CONTROLLER_2);
+	return controller == STM32F7_DMA_CONTROLLER_1 ? STM32F7_RCC_AHB1ENR_DMA1EN : STM32F7_RCC_AHB1ENR_DMA2EN;
 }
 
 static volatile stm32f7_dma_stream_registers_t *stream_registers(stm32f7_dma_stream_t stream) {
-	volatile stm32f7_dma_registers_t *const controller = controller_registers(stream.controller);
-
-	if ((controller == nullptr) || (stream.index >= STM32F7_DMA_STREAM_COUNT)) {
-		return nullptr;
-	}
-
-	return &controller->stream[stream.index];
+	return &stream_controller(stream)->stream[stream.index];
 }
 
-static bool config_is_valid(const stm32f7_dma_stream_config_t *config) { return (config != nullptr) && (config->channel <= STM32F7_DMA_CHANNEL_MAX) && (config->direction <= STM32F7_DMA_DIRECTION_MEMORY_TO_MEMORY) &&
-		   (config->peripheral_width <= STM32F7_DMA_WIDTH_WORD) &&
-		   (config->memory_width <= STM32F7_DMA_WIDTH_WORD) &&
-		   (config->priority <= STM32F7_DMA_PRIORITY_VERY_HIGH) &&
-		   (config->peripheral_burst <= STM32F7_DMA_BURST_INCREMENT_16) &&
-		   (config->memory_burst <= STM32F7_DMA_BURST_INCREMENT_16) &&
-		   (config->fifo_threshold <= STM32F7_DMA_FIFO_THRESHOLD_FULL) &&
-		   (config->initial_memory_target <= STM32F7_DMA_MEMORY_TARGET_1);
+static void assert_config(const stm32f7_dma_stream_config_t *config) {
+	ASSERT(config != nullptr);
+	ASSERT(config->channel <= STM32F7_DMA_CHANNEL_MAX);
+	ASSERT(config->direction <= STM32F7_DMA_DIRECTION_MEMORY_TO_MEMORY);
+	ASSERT(config->peripheral_width <= STM32F7_DMA_WIDTH_WORD);
+	ASSERT(config->memory_width <= STM32F7_DMA_WIDTH_WORD);
+	ASSERT(config->priority <= STM32F7_DMA_PRIORITY_VERY_HIGH);
+	ASSERT(config->peripheral_burst <= STM32F7_DMA_BURST_INCREMENT_16);
+	ASSERT(config->memory_burst <= STM32F7_DMA_BURST_INCREMENT_16);
+	ASSERT(config->fifo_threshold <= STM32F7_DMA_FIFO_THRESHOLD_FULL);
+	ASSERT(config->initial_memory_target <= STM32F7_DMA_MEMORY_TARGET_1);
 }
 
 static uint32_t event_register_shift(uint8_t stream_index) {
@@ -81,8 +71,9 @@ bool stm32f7_dma_ll_disable_clock(stm32f7_dma_controller_t controller) {
 
 bool stm32f7_dma_ll_configure(stm32f7_dma_stream_t stream, const stm32f7_dma_stream_config_t *config) {
 	volatile stm32f7_dma_stream_registers_t *const registers = stream_registers(stream);
+	assert_config(config);
 
-	if ((registers == nullptr) || !config_is_valid(config) || ((registers->cr & STM32F7_DMA_SXCR_EN) != 0u)) {
+	if ((registers->cr & STM32F7_DMA_SXCR_EN) != 0u) {
 		return false;
 	}
 
@@ -146,7 +137,7 @@ bool stm32f7_dma_ll_set_addresses(stm32f7_dma_stream_t stream, uintptr_t periphe
 								  uintptr_t memory0_address, uintptr_t memory1_address) {
 	volatile stm32f7_dma_stream_registers_t *const registers = stream_registers(stream);
 
-	if ((registers == nullptr) || ((registers->cr & STM32F7_DMA_SXCR_EN) != 0u)) {
+	if ((registers->cr & STM32F7_DMA_SXCR_EN) != 0u) {
 		return false;
 	}
 
@@ -158,9 +149,9 @@ bool stm32f7_dma_ll_set_addresses(stm32f7_dma_stream_t stream, uintptr_t periphe
 
 bool stm32f7_dma_ll_set_item_count(stm32f7_dma_stream_t stream, size_t item_count) {
 	volatile stm32f7_dma_stream_registers_t *const registers = stream_registers(stream);
+	ASSERT(item_count > 0u && item_count <= STM32F7_DMA_SXNDTR_NDT_MAX_ITEMS);
 
-	if ((registers == nullptr) || ((registers->cr & STM32F7_DMA_SXCR_EN) != 0u) || (item_count == 0u) ||
-		(item_count > STM32F7_DMA_SXNDTR_NDT_MAX_ITEMS)) {
+	if ((registers->cr & STM32F7_DMA_SXCR_EN) != 0u) {
 		return false;
 	}
 
@@ -171,10 +162,6 @@ bool stm32f7_dma_ll_set_item_count(stm32f7_dma_stream_t stream, size_t item_coun
 bool stm32f7_dma_ll_enable(stm32f7_dma_stream_t stream) {
 	volatile stm32f7_dma_stream_registers_t *const registers = stream_registers(stream);
 
-	if (registers == nullptr) {
-		return false;
-	}
-
 	registers->cr |= STM32F7_DMA_SXCR_EN;
 	return (registers->cr & STM32F7_DMA_SXCR_EN) != 0u;
 }
@@ -182,39 +169,26 @@ bool stm32f7_dma_ll_enable(stm32f7_dma_stream_t stream) {
 bool stm32f7_dma_ll_disable(stm32f7_dma_stream_t stream) {
 	volatile stm32f7_dma_stream_registers_t *const registers = stream_registers(stream);
 
-	if (registers == nullptr) {
-		return false;
-	}
-
 	registers->cr &= ~STM32F7_DMA_SXCR_EN;
-
-	constexpr uint32_t DISABLE_ITERATION_LIMIT = 1024u;
-
-	for (uint32_t i = 0u; i < DISABLE_ITERATION_LIMIT; ++i) {
-		if ((registers->cr & STM32F7_DMA_SXCR_EN) == 0u) {
-			return true;
-		}
-	}
-
-	return false;
+	return (registers->cr & STM32F7_DMA_SXCR_EN) == 0u;
 }
 
 bool stm32f7_dma_ll_is_enabled(stm32f7_dma_stream_t stream) {
 	volatile stm32f7_dma_stream_registers_t *const registers = stream_registers(stream);
 
-	return (registers != nullptr) && ((registers->cr & STM32F7_DMA_SXCR_EN) != 0u);
+	return (registers->cr & STM32F7_DMA_SXCR_EN) != 0u;
 }
 
 size_t stm32f7_dma_ll_remaining_items(stm32f7_dma_stream_t stream) {
 	volatile stm32f7_dma_stream_registers_t *const registers = stream_registers(stream);
 
-	return registers == nullptr ? 0u : (size_t)(registers->ndtr & STM32F7_DMA_SXNDTR_NDT_MASK);
+	return (size_t)(registers->ndtr & STM32F7_DMA_SXNDTR_NDT_MASK);
 }
 
 stm32f7_dma_memory_target_t stm32f7_dma_ll_current_memory_target(stm32f7_dma_stream_t stream) {
 	volatile stm32f7_dma_stream_registers_t *const registers = stream_registers(stream);
 
-	if ((registers != nullptr) && ((registers->cr & STM32F7_DMA_SXCR_CT) != 0u)) {
+	if ((registers->cr & STM32F7_DMA_SXCR_CT) != 0u) {
 		return STM32F7_DMA_MEMORY_TARGET_1;
 	}
 
@@ -222,11 +196,7 @@ stm32f7_dma_memory_target_t stm32f7_dma_ll_current_memory_target(stm32f7_dma_str
 }
 
 stm32f7_dma_events_t stm32f7_dma_ll_events(stm32f7_dma_stream_t stream) {
-	volatile stm32f7_dma_registers_t *const controller = controller_registers(stream.controller);
-
-	if ((controller == nullptr) || (stream.index >= STM32F7_DMA_STREAM_COUNT)) {
-		return 0u;
-	}
+	volatile stm32f7_dma_registers_t *const controller = stream_controller(stream);
 
 	const uint32_t status = stream.index < 4u ? controller->lisr : controller->hisr;
 	const uint32_t raw_events = status >> event_register_shift(stream.index);
@@ -251,13 +221,9 @@ stm32f7_dma_events_t stm32f7_dma_ll_events(stm32f7_dma_stream_t stream) {
 	return events;
 }
 
-bool stm32f7_dma_ll_clear_events(stm32f7_dma_stream_t stream, stm32f7_dma_events_t events) {
-	volatile stm32f7_dma_registers_t *const controller = controller_registers(stream.controller);
-
-	if ((controller == nullptr) || (stream.index >= STM32F7_DMA_STREAM_COUNT) ||
-		((events & ~STM32F7_DMA_EVENT_ALL) != 0u)) {
-		return false;
-	}
+void stm32f7_dma_ll_clear_events(stm32f7_dma_stream_t stream, stm32f7_dma_events_t events) {
+	volatile stm32f7_dma_registers_t *const controller = stream_controller(stream);
+	ASSERT((events & ~STM32F7_DMA_EVENT_ALL) == 0u);
 
 	const uint32_t clear_mask = raw_event_mask(events) << event_register_shift(stream.index);
 
@@ -266,6 +232,4 @@ bool stm32f7_dma_ll_clear_events(stm32f7_dma_stream_t stream, stm32f7_dma_events
 	} else {
 		controller->hifcr = clear_mask;
 	}
-
-	return true;
 }

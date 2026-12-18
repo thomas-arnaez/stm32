@@ -6,6 +6,7 @@
 
 uint32_t stm32f7_usart_ll_status(
 	const stm32f7_usart_registers_t* usart) {
+	ASSERT(usart != nullptr);
 	return usart->isr;
 }
 

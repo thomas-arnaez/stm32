@@ -1,5 +1,6 @@
 #include <soc/stm32f7/ll/clock.h>
 
+#include <platform/assert.h>
 #include <soc/stm32f7/registers.h>
 
 static volatile uint32_t *clock_enable_register(stm32f7_clock_bus_t bus) {
@@ -24,10 +25,8 @@ static volatile uint32_t *clock_enable_register(stm32f7_clock_bus_t bus) {
 
 bool stm32f7_clock_ll_enable(stm32f7_clock_bus_t bus, uint32_t mask) {
 	volatile uint32_t *const enable_register = clock_enable_register(bus);
-
-	if ((enable_register == nullptr) || (mask == 0u)) {
-		return false;
-	}
+	ASSERT(enable_register != nullptr);
+	ASSERT(mask != 0u);
 
 	*enable_register |= mask;
 	return (*enable_register & mask) == mask;
@@ -35,10 +34,8 @@ bool stm32f7_clock_ll_enable(stm32f7_clock_bus_t bus, uint32_t mask) {
 
 bool stm32f7_clock_ll_disable(stm32f7_clock_bus_t bus, uint32_t mask) {
 	volatile uint32_t *const enable_register = clock_enable_register(bus);
-
-	if ((enable_register == nullptr) || (mask == 0u)) {
-		return false;
-	}
+	ASSERT(enable_register != nullptr);
+	ASSERT(mask != 0u);
 
 	*enable_register &= ~mask;
 	return (*enable_register & mask) == 0u;
@@ -46,6 +43,8 @@ bool stm32f7_clock_ll_disable(stm32f7_clock_bus_t bus, uint32_t mask) {
 
 bool stm32f7_clock_ll_is_enabled(stm32f7_clock_bus_t bus, uint32_t mask) {
 	volatile uint32_t *const enable_register = clock_enable_register(bus);
+	ASSERT(enable_register != nullptr);
+	ASSERT(mask != 0u);
 
-	return (enable_register != nullptr) && (mask != 0u) && ((*enable_register & mask) == mask);
+	return (*enable_register & mask) == mask;
 }

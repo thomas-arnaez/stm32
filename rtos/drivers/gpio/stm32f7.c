@@ -1,6 +1,8 @@
 #include <rtos/drivers/gpio.h>
 #include <rtos/internal/drivers/gpio/stm32f7.h>
 
+#include <platform/assert.h>
+
 #include <soc/stm32f7/ll/clock.h>
 #include <soc/stm32f7/registers.h>
 
@@ -19,54 +21,36 @@ const gpio_port_t stm32f7_gpio_ports[STM32F7_GPIO_PORT_COUNT] = {
 	},
 };
 
-void gpio_configure(const gpio_pin_t *pin, gpio_mode_t mode) {
-	if ((pin == nullptr) || (pin->port == nullptr) || (pin->number >= 16u)) {
-		return;
-	}
+static void assert_pin(const gpio_pin_t *pin) {
+	ASSERT(pin != nullptr);
+	ASSERT(pin->port != nullptr);
+	ASSERT(pin->port->registers != nullptr);
+	ASSERT(pin->number < STM32F7_GPIO_PIN_COUNT);
+}
 
-	uint32_t hardware_mode;
-
-	switch (mode) {
-	case GPIO_INPUT:
-		hardware_mode = STM32_GPIO_MODE_INPUT;
-		break;
-
-	case GPIO_OUTPUT:
-		hardware_mode = STM32_GPIO_MODE_OUTPUT;
-		break;
-
-	default:
-		return;
-	}
+bool gpio_configure(const gpio_pin_t *pin, gpio_mode_t mode) {
+	assert_pin(pin);
+	ASSERT(mode == GPIO_INPUT || mode == GPIO_OUTPUT);
 
 	if (!stm32f7_clock_ll_enable(pin->port->clock_bus, pin->port->clock_mask)) {
-		return;
+		return false;
 	}
 
+	const uint32_t hardware_mode = mode == GPIO_OUTPUT ? STM32_GPIO_MODE_OUTPUT : STM32_GPIO_MODE_INPUT;
 	const uint32_t shift = (uint32_t)pin->number * 2u;
 	const uint32_t mask = 0b11u << shift;
 
 	volatile uint32_t *const moder = &pin->port->registers->moder;
 
 	*moder = (*moder & ~mask) | ((hardware_mode << shift) & mask);
+	return true;
 }
 
 void gpio_set_active(const gpio_pin_t *pin, bool active) {
-	bool drive_high;
+	assert_pin(pin);
+	ASSERT(pin->polarity == GPIO_ACTIVE_HIGH || pin->polarity == GPIO_ACTIVE_LOW);
 
-	switch (pin->polarity) {
-	case GPIO_ACTIVE_HIGH:
-		drive_high = active;
-		break;
-
-	case GPIO_ACTIVE_LOW:
-		drive_high = !active;
-		break;
-
-	default:
-		return;
-	}
-
+	const bool drive_high = pin->polarity == GPIO_ACTIVE_LOW ? !active : active;
 	const uint32_t bit = 1u << pin->number;
 
 	/* Lower 16 bits set; upper 16 bits reset. */
@@ -74,6 +58,8 @@ void gpio_set_active(const gpio_pin_t *pin, bool active) {
 }
 
 void gpio_toggle(const gpio_pin_t *pin) {
+	assert_pin(pin);
+
 	const uint32_t bit = 1u << pin->number;
 
 	pin->port->registers->bsrr = (pin->port->registers->odr & bit) ? (bit << 16u) : bit;

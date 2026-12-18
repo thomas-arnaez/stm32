@@ -6,7 +6,7 @@
 
 typedef struct stm32f7_i2c_config {
 	bool analog_filter_enabled;
-	/* Digital filter length in I2C kernel-clock periods (0 disables it). */
+	/* 0..15 I2C kernel-clock periods (0 disables the digital filter). */
 	uint8_t digital_filter;
 
 	/* Raw TIMINGR field values. */
@@ -18,9 +18,10 @@ typedef struct stm32f7_i2c_config {
 } stm32f7_i2c_config_t;
 
 void stm32f7_i2c_ll_enable(stm32f7_i2c_registers_t* i2c);
+/* Disabling aborts transfers. Keep PE clear for at least three APB cycles on reset. */
 void stm32f7_i2c_ll_disable(stm32f7_i2c_registers_t* i2c);
 
-/* Apply input filters and bus timing to a clocked I2C peripheral with CR1.PE = 0. */
+/* Apply controller filters and timing with the clock on and CR1.PE clear. */
 void stm32f7_i2c_ll_configure(
 	stm32f7_i2c_registers_t* i2c,
 	const stm32f7_i2c_config_t* config);
