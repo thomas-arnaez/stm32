@@ -1,5 +1,3 @@
-include("${PROJECT_SOURCE_DIR}/cmake/platform.cmake")
-add_subdirectory("${PROJECT_SOURCE_DIR}/platform" "${PROJECT_BINARY_DIR}/platform" EXCLUDE_FROM_ALL)
 add_subdirectory("${PROJECT_SOURCE_DIR}/bootloader" "${PROJECT_BINARY_DIR}/bootloader" EXCLUDE_FROM_ALL)
 
 include("${PROJECT_SOURCE_DIR}/products/nucleo_demo/partitions.cmake")
