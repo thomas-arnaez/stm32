@@ -1,6 +1,7 @@
 #include <soc/stm32f7/ll/clock.h>
 
 #include <platform/assert.h>
+#include <soc/stm32f7/clock_map.h>
 #include <soc/stm32f7/device.h>
 #include <soc/stm32f7/registers/rcc.h>
 
@@ -49,6 +50,19 @@ bool stm32f7_clock_ll_is_enabled(stm32f7_clock_bus_t bus, uint32_t mask) {
 	return (*enable_register & mask) == mask;
 }
 
+static bool enable_peripheral_clock(const stm32f7_peripheral_clock_t *clock) {
+	ASSERT(clock != nullptr);
+	return stm32f7_clock_ll_enable(clock->bus, clock->enable_mask);
+}
+
+bool stm32f7_clock_ll_enable_usart(const struct stm32f7_usart_registers *usart) {
+	return enable_peripheral_clock(stm32f7_usart_clock(usart));
+}
+
+bool stm32f7_clock_ll_enable_i2c(const struct stm32f7_i2c_registers *i2c) {
+	return enable_peripheral_clock(stm32f7_i2c_clock(i2c));
+}
+
 static uint32_t hsi_pclk1_hz(void) {
 	const uint32_t cfgr = rcc->cfgr;
 	if ((cfgr & STM32F7_RCC_CFGR_SW_MASK) != STM32F7_RCC_CFGR_SW_HSI ||
@@ -65,11 +79,10 @@ static uint32_t hsi_pclk1_hz(void) {
 }
 
 static bool select_kernel_clock(
+	const stm32f7_peripheral_clock_t *clock,
 	stm32f7_clock_source_t source,
-	uint32_t *kernel_hz,
-	uint32_t mask,
-	uint32_t pclk1_bits,
-	uint32_t hsi_bits) {
+	uint32_t *kernel_hz) {
+	ASSERT(clock != nullptr);
 	ASSERT(kernel_hz != nullptr);
 	ASSERT(source == STM32F7_CLOCK_SOURCE_PCLK1 || source == STM32F7_CLOCK_SOURCE_HSI);
 
@@ -83,7 +96,8 @@ static bool select_kernel_clock(
 		return false;
 	}
 
-	const uint32_t bits = use_pclk1 ? pclk1_bits : hsi_bits;
+	const uint32_t mask = clock->select_mask;
+	const uint32_t bits = use_pclk1 ? clock->pclk1_bits : clock->hsi_bits;
 	rcc->dckcfgr2 = (rcc->dckcfgr2 & ~mask) | bits;
 	if ((rcc->dckcfgr2 & mask) != bits) {
 		return false;
@@ -93,16 +107,16 @@ static bool select_kernel_clock(
 	return true;
 }
 
-bool stm32f7_clock_ll_select_usart3(stm32f7_clock_source_t source, uint32_t *kernel_hz) {
-	return select_kernel_clock(source, kernel_hz,
-		STM32F7_RCC_DCKCFGR2_USART3SEL_MASK,
-		STM32F7_RCC_DCKCFGR2_USART3SEL_PCLK1,
-		STM32F7_RCC_DCKCFGR2_USART3SEL_HSI);
+bool stm32f7_clock_ll_select_usart(
+	const struct stm32f7_usart_registers *usart,
+	stm32f7_clock_source_t source,
+	uint32_t *kernel_hz) {
+	return select_kernel_clock(stm32f7_usart_clock(usart), source, kernel_hz);
 }
 
-bool stm32f7_clock_ll_select_i2c1(stm32f7_clock_source_t source, uint32_t *kernel_hz) {
-	return select_kernel_clock(source, kernel_hz,
-		STM32F7_RCC_DCKCFGR2_I2C1SEL_MASK,
-		STM32F7_RCC_DCKCFGR2_I2C1SEL_PCLK1,
-		STM32F7_RCC_DCKCFGR2_I2C1SEL_HSI);
+bool stm32f7_clock_ll_select_i2c(
+	const struct stm32f7_i2c_registers *i2c,
+	stm32f7_clock_source_t source,
+	uint32_t *kernel_hz) {
+	return select_kernel_clock(stm32f7_i2c_clock(i2c), source, kernel_hz);
 }

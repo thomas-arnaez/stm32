@@ -1,7 +1,6 @@
 #include <platform/assert.h>
 #include <platform/board.h>
 
-#include <soc/stm32f7/device.h>
 #include <soc/stm32f7/ll/clock.h>
 #include <soc/stm32f7/ll/gpio.h>
 #include <soc/stm32f7/ll/usart.h>
@@ -9,9 +8,10 @@
 void main(void) {
 	constexpr stm32f7_clock_source_t uart_source = STM32F7_CLOCK_SOURCE_PCLK1;
 	constexpr uint32_t baud = 115200u;
+	stm32f7_usart_registers_t* const usart = BOARD_UART;
 
 	uint32_t usart_clock_hz;
-	const bool source_selected = stm32f7_clock_ll_select_usart3(uart_source, &usart_clock_hz);
+	const bool source_selected = stm32f7_clock_ll_select_usart(usart, uart_source, &usart_clock_hz);
 	ASSERT(source_selected);
 
 	const bool tx_clock_enabled = stm32f7_gpio_ll_enable_clock(BOARD_UART_TX.port);
@@ -22,9 +22,7 @@ void main(void) {
 		ASSERT(rx_clock_enabled);
 	}
 
-	const bool usart_clock_enabled = stm32f7_clock_ll_enable(
-		STM32F7_CLOCK_BUS_APB1,
-		STM32F7_RCC_APB1ENR_USART3EN);
+	const bool usart_clock_enabled = stm32f7_clock_ll_enable_usart(usart);
 	ASSERT(usart_clock_enabled);
 
 	constexpr stm32f7_gpio_config_t tx_config = {
@@ -45,9 +43,6 @@ void main(void) {
 
 	stm32f7_gpio_ll_configure(BOARD_UART_TX, &tx_config);
 	stm32f7_gpio_ll_configure(BOARD_UART_RX, &rx_config);
-
-	stm32f7_usart_registers_t* const usart =
-		(stm32f7_usart_registers_t*)STM32F7_USART3_BASE;
 
 	stm32f7_usart_ll_set_format(usart, STM32F7_USART_WORD_8, STM32F7_USART_PARITY_NONE, STM32F7_USART_STOP_BITS_1);
 	stm32f7_usart_ll_set_baud(usart, usart_clock_hz, baud, STM32F7_USART_OVERSAMPLING_16);

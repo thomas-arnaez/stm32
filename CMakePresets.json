@@ -53,6 +53,13 @@
             "cacheVariables": {
                 "APP": "uart"
             }
+        },
+        {
+            "name": "i2c-debug",
+            "inherits": "debug",
+            "cacheVariables": {
+                "APP": "i2c"
+            }
         }
     ],
     "buildPresets": [
@@ -67,6 +74,10 @@
         {
             "name": "uart-debug",
             "configurePreset": "uart-debug"
+        },
+        {
+            "name": "i2c-debug",
+            "configurePreset": "i2c-debug"
         }
     ]
 }
