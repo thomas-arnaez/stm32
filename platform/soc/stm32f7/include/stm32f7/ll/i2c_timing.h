@@ -1,6 +1,6 @@
 #pragma once
 
-#include <soc/stm32f7/ll/i2c.h>
+#include <stm32f7/ll/i2c.h>
 
 #include <stdint.h>
 

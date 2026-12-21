@@ -2,7 +2,7 @@
 
 #include <stdint.h>
 
-#include <soc/stm32f7/registers/usart.h>
+#include <stm32f7/registers/usart.h>
 
 typedef enum : uint8_t {
 	STM32F7_USART_OVERSAMPLING_16,

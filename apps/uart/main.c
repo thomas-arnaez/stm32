@@ -1,9 +1,9 @@
 #include <platform/assert.h>
 #include <platform/board.h>
 
-#include <soc/stm32f7/ll/clock.h>
-#include <soc/stm32f7/ll/gpio.h>
-#include <soc/stm32f7/ll/usart.h>
+#include <stm32f7/ll/clock.h>
+#include <stm32f7/ll/gpio.h>
+#include <stm32f7/ll/usart.h>
 
 void main(void) {
 	constexpr stm32f7_clock_source_t uart_source = STM32F7_CLOCK_SOURCE_PCLK1;

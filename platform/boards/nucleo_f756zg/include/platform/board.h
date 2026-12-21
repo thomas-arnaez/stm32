@@ -1,7 +1,7 @@
 #pragma once
 
-#include <soc/stm32f7/device.h>
-#include <soc/stm32f7/pins.h>
+#include <stm32f7/device.h>
+#include <stm32f7/pins.h>
 
 constexpr stm32f7_gpio_pin_t BOARD_LD1 = {
 	.port = STM32F7_GPIO_PORT_B,

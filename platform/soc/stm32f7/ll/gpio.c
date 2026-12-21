@@ -1,9 +1,9 @@
 #include <platform/assert.h>
 
-#include <soc/stm32f7/device.h>
-#include <soc/stm32f7/ll/clock.h>
-#include <soc/stm32f7/ll/gpio.h>
-#include <soc/stm32f7/registers/gpio.h>
+#include <stm32f7/device.h>
+#include <stm32f7/ll/clock.h>
+#include <stm32f7/ll/gpio.h>
+#include <stm32f7/registers/gpio.h>
 
 typedef struct {
 	stm32f7_gpio_registers_t* registers;

@@ -1,6 +1,6 @@
 #include <rtos/board.h>
 #include <platform/board.h>
-#include <rtos/internal/drivers/gpio/stm32f7.h>
+#include "gpio_stm32f7.h"
 
 static_assert(BOARD_LD1.port < STM32F7_GPIO_PORT_COUNT && BOARD_LD1.number < STM32F7_GPIO_PIN_COUNT, "Invalid LD1 pin");
 static_assert(BOARD_LD2.port < STM32F7_GPIO_PORT_COUNT && BOARD_LD2.number < STM32F7_GPIO_PIN_COUNT, "Invalid LD2 pin");

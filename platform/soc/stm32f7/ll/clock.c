@@ -1,9 +1,9 @@
-#include <soc/stm32f7/ll/clock.h>
+#include <stm32f7/ll/clock.h>
 
 #include <platform/assert.h>
-#include <soc/stm32f7/clock_map.h>
-#include <soc/stm32f7/device.h>
-#include <soc/stm32f7/registers/rcc.h>
+#include <stm32f7/device.h>
+#include <stm32f7/registers/rcc.h>
+#include "clock_map.h"
 
 static stm32f7_rcc_registers_t *const rcc = (stm32f7_rcc_registers_t *)STM32F7_RCC_BASE;
 

@@ -1,8 +1,8 @@
-#include <soc/stm32f7/ll/i2c_timing.h>
+#include <stm32f7/ll/i2c_timing.h>
 
 #include <platform/assert.h>
-#include <soc/stm32f7/device.h>
-#include <soc/stm32f7/ll/i2c.h>
+#include <stm32f7/device.h>
+#include <stm32f7/ll/i2c.h>
 
 #include <stdint.h>
 

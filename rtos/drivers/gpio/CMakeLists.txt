@@ -2,7 +2,7 @@ add_library(rtos_gpio_internal INTERFACE)
 add_library(rtos::gpio_internal ALIAS rtos_gpio_internal)
 
 target_include_directories(rtos_gpio_internal INTERFACE
-    "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
+    "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/private>"
 )
 
 target_link_libraries(rtos_gpio_internal INTERFACE

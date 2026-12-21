@@ -1,7 +1,7 @@
 #include <platform/assert.h>
 
-#include <soc/stm32f7/registers/usart.h>
-#include <soc/stm32f7/ll/usart.h>
+#include <stm32f7/ll/usart.h>
+#include <stm32f7/registers/usart.h>
 #include <stdint.h>
 
 uint32_t stm32f7_usart_ll_status(

@@ -1,9 +1,9 @@
 #include <rtos/drivers/gpio.h>
-#include <rtos/internal/drivers/gpio/stm32f7.h>
 
 #include <platform/assert.h>
+#include <stm32f7/ll/gpio.h>
 
-#include <soc/stm32f7/ll/gpio.h>
+#include "gpio_stm32f7.h"
 
 bool gpio_configure(const gpio_pin_t *pin, gpio_mode_t mode) {
 	ASSERT(pin != nullptr);

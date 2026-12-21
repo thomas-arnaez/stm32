@@ -1,10 +1,10 @@
 #include <platform/assert.h>
 #include <platform/board.h>
 
-#include <soc/stm32f7/ll/clock.h>
-#include <soc/stm32f7/ll/gpio.h>
-#include <soc/stm32f7/ll/i2c.h>
-#include <soc/stm32f7/ll/i2c_timing.h>
+#include <stm32f7/ll/clock.h>
+#include <stm32f7/ll/gpio.h>
+#include <stm32f7/ll/i2c.h>
+#include <stm32f7/ll/i2c_timing.h>
 
 static void configure_line(stm32f7_gpio_pin_t pin, uint8_t alternate) {
 	const stm32f7_gpio_config_t config = {

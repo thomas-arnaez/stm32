@@ -2,7 +2,7 @@
 
 #include <rtos/drivers/gpio.h>
 
-#include <soc/stm32f7/pins.h>
+#include <stm32f7/pins.h>
 
 typedef enum : uint8_t {
 	GPIO_ACTIVE_HIGH,

@@ -1,6 +1,6 @@
 #pragma once
 
-#include <soc/stm32f7/pins.h>
+#include <stm32f7/pins.h>
 
 #include <stdint.h>
 

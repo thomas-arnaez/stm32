@@ -1,8 +1,8 @@
 #pragma once
 
-#include <soc/stm32f7/device.h>
-#include <soc/stm32f7/ll/clock.h>
-#include <soc/stm32f7/registers/rcc.h>
+#include <stm32f7/device.h>
+#include <stm32f7/ll/clock.h>
+#include <stm32f7/registers/rcc.h>
 
 typedef struct {
 	stm32f7_clock_bus_t bus;

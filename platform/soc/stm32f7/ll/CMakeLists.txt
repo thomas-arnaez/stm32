@@ -14,6 +14,9 @@ function(add_soc_ll name)
 endfunction()
 
 add_soc_ll(clock clock.c)
+target_include_directories(soc_clock_ll PRIVATE
+    "${SOC_DEVICE_DIR}/private"
+)
 
 add_soc_ll(gpio gpio.c)
 target_link_libraries(soc_gpio_ll PRIVATE soc::clock_ll)

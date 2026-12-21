@@ -2,8 +2,8 @@
 
 #include <platform/assert.h>
 
-#include <soc/stm32f7/registers/i2c.h>
-#include <soc/stm32f7/ll/i2c.h>
+#include <stm32f7/ll/i2c.h>
+#include <stm32f7/registers/i2c.h>
 
 void stm32f7_i2c_ll_enable(
 	stm32f7_i2c_registers_t* i2c) {

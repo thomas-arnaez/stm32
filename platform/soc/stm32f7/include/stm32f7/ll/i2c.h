@@ -2,7 +2,7 @@
 
 #include <stdint.h>
 
-#include <soc/stm32f7/registers/i2c.h>
+#include <stm32f7/registers/i2c.h>
 
 typedef struct stm32f7_i2c_config {
 	bool analog_filter_enabled;
