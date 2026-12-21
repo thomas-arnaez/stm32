@@ -1,3 +1,14 @@
+add_library(platform_arch_headers INTERFACE)
+add_library(platform::arch_headers ALIAS platform_arch_headers)
+
+target_include_directories(platform_arch_headers INTERFACE
+    "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
+)
+
+target_link_libraries(platform_arch_headers INTERFACE
+    firmware::language
+)
+
 add_library(platform_cpu_options INTERFACE)
 add_library(platform::cpu_options ALIAS platform_cpu_options)
 
