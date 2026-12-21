@@ -1,8 +1,9 @@
 #include <soc/stm32f7/ll/dma.h>
 
 #include <platform/assert.h>
+#include <soc/stm32f7/device.h>
 #include <soc/stm32f7/ll/clock.h>
-#include <soc/stm32f7/registers.h>
+#include <soc/stm32f7/registers/dma.h>
 
 static volatile stm32f7_dma_registers_t *stream_controller(stm32f7_dma_stream_t stream) {
 	ASSERT(stream.controller == STM32F7_DMA_CONTROLLER_1 || stream.controller == STM32F7_DMA_CONTROLLER_2);

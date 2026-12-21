@@ -4,6 +4,10 @@
 
 constexpr uint32_t STM32F7_HSI_HZ = 16'000'000u;
 
+/* STM32F756xx datasheet, Table 76: I2C analog filter delay, independent of bus mode. */
+constexpr uint32_t STM32F7_I2C_AF_MIN_NS = 50u;
+constexpr uint32_t STM32F7_I2C_AF_MAX_NS = 150u;
+
 constexpr uintptr_t STM32F7_GPIOA_BASE = 0x40020000u;
 constexpr uintptr_t STM32F7_GPIOB_BASE = 0x40020400u;
 constexpr uintptr_t STM32F7_GPIOC_BASE = 0x40020800u;

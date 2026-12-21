@@ -1,6 +1,14 @@
 #pragma once
 
-#include "i2c.h"
+#include <soc/stm32f7/ll/i2c.h>
+
+#include <stdint.h>
+
+typedef enum stm32f7_i2c_mode {
+	STM32F7_I2C_MODE_STANDARD,
+	STM32F7_I2C_MODE_FAST,
+	STM32F7_I2C_MODE_FAST_PLUS
+} stm32f7_i2c_mode_t;
 
 typedef struct {
 	stm32f7_i2c_mode_t mode;

@@ -1,7 +1,9 @@
-#include <platform/assert.h>
-#include "soc/stm32f7/ll/i2c.h"
-#include "soc/stm32f7/registers/i2c.h"
 #include <soc/stm32f7/ll/i2c_timing.h>
+
+#include <platform/assert.h>
+#include <soc/stm32f7/device.h>
+#include <soc/stm32f7/ll/i2c.h>
+
 #include <stdint.h>
 
 typedef struct {
@@ -44,10 +46,6 @@ static constexpr mode_limits_t mode_limits[] = {
 	}
 };
 
-/* STM32F756xx datasheet, Table 76; independent of bus mode */
-static constexpr uint32_t f756_af_min_ns = 50;
-static constexpr uint32_t f756_af_max_ns = 150;
-
 constexpr int64_t kernel_cycle_scaled = 1'000'000'000; // one kernel cycle in ns x kernel_hz
 
 static bool find_data_delays(
@@ -61,8 +59,8 @@ static bool find_data_delays(
 	const int64_t rise_ns = request->rise_max_ns;
 	const int64_t fall_ns = request->fall_max_ns;
 	const int64_t edge_ns = rise_ns > fall_ns ? rise_ns : fall_ns;
-	const int64_t af_min_ns = request->analog_filter_enabled ? f756_af_min_ns : 0;
-	const int64_t af_max_ns = request->analog_filter_enabled ? f756_af_max_ns : 0;
+	const int64_t af_min_ns = request->analog_filter_enabled ? STM32F7_I2C_AF_MIN_NS : 0;
+	const int64_t af_max_ns = request->analog_filter_enabled ? STM32F7_I2C_AF_MAX_NS : 0;
 
 	const int64_t setup_need = (edge_ns + limits->setup_min_ns) * hz;
 	const int64_t sdadel_min = (fall_ns - af_min_ns) * hz - (dnf + 3) * kernel_cycle_scaled;
@@ -97,7 +95,7 @@ static bool find_scl_counts(
 	const int64_t hz = request->kernel_hz;
 	const int64_t tick = (candidate->presc + 1) * kernel_cycle_scaled;
 
-	const int64_t af_min_ns = request->analog_filter_enabled ? f756_af_min_ns : 0;
+	const int64_t af_min_ns = request->analog_filter_enabled ? STM32F7_I2C_AF_MIN_NS : 0;
 	const int64_t filter = af_min_ns * hz + request->digital_filter * kernel_cycle_scaled;
 	const int64_t sync = filter + 2 * kernel_cycle_scaled;
 
