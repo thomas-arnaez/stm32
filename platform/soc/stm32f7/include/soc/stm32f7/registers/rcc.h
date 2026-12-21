@@ -48,6 +48,7 @@ typedef struct stm32f7_rcc_registers {
 } stm32f7_rcc_registers_t;
 
 static_assert(offsetof(stm32f7_rcc_registers_t, cr) == 0x00);
+static_assert(offsetof(stm32f7_rcc_registers_t, cfgr) == 0x08);
 static_assert(offsetof(stm32f7_rcc_registers_t, ahb1rstr) == 0x10);
 static_assert(offsetof(stm32f7_rcc_registers_t, apb1rstr) == 0x20);
 static_assert(offsetof(stm32f7_rcc_registers_t, ahb1enr) == 0x30);
@@ -60,7 +61,21 @@ static_assert(offsetof(stm32f7_rcc_registers_t, sscgr) == 0x80);
 static_assert(offsetof(stm32f7_rcc_registers_t, dckcfgr2) == 0x90);
 static_assert(sizeof(stm32f7_rcc_registers_t) == 0x94);
 
-constexpr uint32_t STM32F7_RCC_DCKCFGR2_USART3SEL_MASK =
-	3u << 4u;
+constexpr uint32_t STM32F7_RCC_CR_HSIRDY = 1u << 1u;
 
+constexpr uint32_t STM32F7_RCC_CFGR_SW_MASK = 3u << 0u;
+constexpr uint32_t STM32F7_RCC_CFGR_SW_HSI = 0u << 0u;
+constexpr uint32_t STM32F7_RCC_CFGR_SWS_MASK = 3u << 2u;
+constexpr uint32_t STM32F7_RCC_CFGR_SWS_HSI = 0u << 2u;
+constexpr uint32_t STM32F7_RCC_CFGR_HPRE_SHIFT = 4u;
+constexpr uint32_t STM32F7_RCC_CFGR_HPRE_MASK = 0xFu << STM32F7_RCC_CFGR_HPRE_SHIFT;
+constexpr uint32_t STM32F7_RCC_CFGR_PPRE1_SHIFT = 10u;
+constexpr uint32_t STM32F7_RCC_CFGR_PPRE1_MASK = 7u << STM32F7_RCC_CFGR_PPRE1_SHIFT;
 
+constexpr uint32_t STM32F7_RCC_DCKCFGR2_USART3SEL_MASK = 3u << 4u;
+constexpr uint32_t STM32F7_RCC_DCKCFGR2_USART3SEL_PCLK1 = 0u << 4u;
+constexpr uint32_t STM32F7_RCC_DCKCFGR2_USART3SEL_HSI = 2u << 4u;
+
+constexpr uint32_t STM32F7_RCC_DCKCFGR2_I2C1SEL_MASK = 3u << 16u;
+constexpr uint32_t STM32F7_RCC_DCKCFGR2_I2C1SEL_PCLK1 = 0u << 16u;
+constexpr uint32_t STM32F7_RCC_DCKCFGR2_I2C1SEL_HSI = 2u << 16u;

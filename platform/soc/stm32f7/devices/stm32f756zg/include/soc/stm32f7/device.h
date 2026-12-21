@@ -2,6 +2,8 @@
 
 #include <stdint.h>
 
+constexpr uint32_t STM32F7_HSI_HZ = 16'000'000u;
+
 constexpr uintptr_t STM32F7_GPIOA_BASE = 0x40020000u;
 constexpr uintptr_t STM32F7_GPIOB_BASE = 0x40020400u;
 constexpr uintptr_t STM32F7_GPIOC_BASE = 0x40020800u;
